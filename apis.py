@@ -46,6 +46,7 @@ app.add_middleware(
 class ContactoBase(BaseModel):
     nombre: str
     email: str
+    telefono: str
     empresa: str
     monto: float
     etapa: str = Field(..., pattern="^(prospecto|calificado|propuesta|ganado|perdido)$")
@@ -59,6 +60,7 @@ class ContactoCrear(ContactoBase):
 class ContactoActualizar(BaseModel):
     nombre: Optional[str] = None
     email: Optional[str] = None
+    telefono: Optional[str] = None
     empresa: Optional[str] = None
     monto: Optional[float] = None
     etapa: Optional[str] = None
@@ -116,6 +118,11 @@ def _random_date_2025():
     offset = random.randint(0, 364)
     return (start + timedelta(days=offset)).isoformat()
 
+def _random_colombian_phone():
+    prefix = random.choice(["300", "301", "302", "310", "311", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "325", "350", "351"])
+    number = random.randint(1000000, 9999999)
+    return f"+57 {prefix} {number:07d}"[:16]
+
 # ---------------------------------------------------------------------------
 # Seed: CRM Contactos
 # ---------------------------------------------------------------------------
@@ -147,6 +154,7 @@ for i in range(30):
         "id": i + 1,
         "nombre": _nombres[i],
         "email": _nombres[i].lower().replace(" ", ".") + "@" + _empresas[i % len(_empresas)].lower().replace(" ", "").replace(".", "") + ".com",
+        "telefono": _random_colombian_phone(),
         "empresa": _empresas[i % len(_empresas)],
         "monto": round(random.uniform(5000, 250000), 2),
         "etapa": random.choice(_etapas),
@@ -829,6 +837,7 @@ async function load() {
 
     renderTable('crm-table',
       [['ID', r=>r.id], ['Nombre', r=>esc(r.nombre)], ['Email', r=>esc(r.email)],
+       ['Teléfono', r=>esc(r.telefono)],
        ['Empresa', r=>esc(r.empresa)], ['Monto', r=>`<span class="monto">${fmt(r.monto)}</span>`],
        ['Etapa', r=>badge(r.etapa)]],
       crm);
